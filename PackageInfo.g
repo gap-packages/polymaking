@@ -2,8 +2,8 @@ SetPackageInfo( rec(
 
 PackageName := "polymaking",
 Subtitle := "Interfacing the geometry software polymake",
-Version := "0.8.9",
-Date := "09/04/2026", # dd/mm/yyyy format
+Version := "0.9.0",
+Date := "08/12/2026", # dd/mm/yyyy format
 License := "GPL-2.0-or-later",
 
 Persons := [
