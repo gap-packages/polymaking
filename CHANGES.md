@@ -1,4 +1,4 @@
-## 0.9.0 (unreleased)
+## 0.9.0 (2026-12-08)
 
 - polymaking is now configured via the GAP user preferences `PolymakeCommand`
   and `PolymakeDataDirectory` (issues #16, #19)
