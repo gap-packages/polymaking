@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+         "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+<head>
+<title>GAP (polymaking) - Chapter 1: Installation and Preface</title>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+<meta name="generator" content="GAPDoc2HTML" />
+<link rel="stylesheet" type="text/css" href="manual.css" />
+<script src="manual.js" type="text/javascript"></script>
+<script type="text/javascript">overwriteStyle();</script>
+</head>
+<body class="chap1"  onload="jscontent()">
+
+
+<div class="chlinktop"><span class="chlink1">Goto Chapter: </span><a href="chap0.html">Top</a>  <a href="chap1.html">1</a>  <a href="chap2.html">2</a>  <a href="chap3.html">3</a>  <a href="chap4.html">4</a>  <a href="chapBib.html">Bib</a>  <a href="chapInd.html">Ind</a>  </div>
+
+<div class="chlinkprevnexttop">&nbsp;<a href="chap0.html">[Top of Book]</a>&nbsp;  <a href="chap0.html#contents">[Contents]</a>&nbsp;  &nbsp;<a href="chap0.html">[Previous Chapter]</a>&nbsp;  &nbsp;<a href="chap2.html">[Next Chapter]</a>&nbsp;  </div>
+
+<p id="mathjaxlink" class="pcenter"><a href="chap1_mj.html">[MathJax on]</a></p>
+<p><a id="X8794FBB27B46C08E" name="X8794FBB27B46C08E"></a></p>
+<div class="ChapSects"><a href="chap1.html#X8794FBB27B46C08E">1 <span class="Heading">Installation and Preface</span></a>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap1.html#X7A02C64B7A3777FF">1.1 <span class="Heading">A few words about the installation of polymake</span></a>
+</span>
+</div>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap1.html#X80F41B2F7A0E4D0B">1.2 <span class="Heading">Configuring polymaking</span></a>
+</span>
+<div class="ContSSBlock">
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap1.html#X78E5ABBD85559391">1.2-1 <span class="Heading">Setting preferences permanently</span></a>
+</span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap1.html#X830BE6B18530BCDA">1.2-2 PolymakeCommand</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap1.html#X7A5570A8863314BA">1.2-3 PolymakeDataDirectory</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap1.html#X794A38E981F9E76F">1.2-4 SetPolymakeDataDirectory</a></span>
+</div></div>
+</div>
+
+<h3>1 <span class="Heading">Installation and Preface</span></h3>
+
+<p>To install the package, just unpack it in your packages directory (usually <code class="code">~/gap/pkg</code> for local installation). To use <strong class="pkg">polymaking</strong>, you need a working installation of the program polymake <span class="URL"><a href="https://polymake.org">https://polymake.org</a></span>. The package has been tested on linux and Mac OS X (10.4, 10.5 and 10.6). But it should be as platform independent as <strong class="pkg">GAP</strong> and polymake.</p>
+
+<p>The interaction with polymake is restricted to writing files and carrying out simple operations. These looked like <br /> <code class="code">polymake file KEYWORD1 KEYWORD2 KEYWORD3</code> <br /> on the command line for polymake versions before 4. The keywords are polymake methods without arguments. Since polymake no longer supports this interface the polymaking package provides the script <code class="code">lib/pm_script_arg.pl</code> to emulate this. <br /> <code class="code">polymake ––script lib/pm_script_arg.pl KEYWORD1 KEYWORD2 KEYWORD3</code> <br /> Using custom scripts is not supported.<br /> Every call to polymake will re-start the program anew. This causes considerable overhead. The number of calls to polymake is reduced by caching the results in the so-called <code class="keyw">PolymakeObject</code> in GAP. As of polymaking version 0.8.0, old versions of polymake (i.e. versions before 2.7.9) are not supported anymore.</p>
+
+<p><a id="X7A02C64B7A3777FF" name="X7A02C64B7A3777FF"></a></p>
+
+<h4>1.1 <span class="Heading">A few words about the installation of polymake</span></h4>
+
+<p><strong class="pkg">polymaking</strong> looks for a program named <code class="code">polymake</code> in your <code class="code">PATH</code> every time it calls polymake. If this fails, a warning is issued at load time (<code class="keyw">InfoWarning</code> level 1) and you have to say where polymake lives, see <a href="chap1.html#X80F41B2F7A0E4D0B"><span class="RefLink">1.2</span></a>. <br /> <code class="code">setenv PATH ${PATH}:&lt;your polymakepath&gt;</code> <br /> The general rule is: If <strong class="pkg">polymaking</strong> finds polymake by itself, there is nothing to worry about.</p>
+
+<p><a id="X80F41B2F7A0E4D0B" name="X80F41B2F7A0E4D0B"></a></p>
+
+<h4>1.2 <span class="Heading">Configuring polymaking</span></h4>
+
+<p><strong class="pkg">polymaking</strong> is configured through the <strong class="pkg">GAP</strong> user preference mechanism (see <a href="https://docs.gap-system.org/doc/ref/chap3.html#X870A11E7864F9CA7"><span class="RefLink">Reference: User Preferences Defined by GAP</span></a>). Two preferences are available, both empty by default:</p>
+
+
+<dl>
+<dt><strong class="Mark"><code class="code">PolymakeCommand</code></strong></dt>
+<dd><p>the command or path used to invoke polymake. Empty means: look for <code class="code">polymake</code> in <code class="code">DirectoriesSystemPrograms()</code>.</p>
+
+</dd>
+<dt><strong class="Mark"><code class="code">PolymakeDataDirectory</code></strong></dt>
+<dd><p>the directory in which the files handed to polymake are created. Empty means: use a temporary directory, created on demand and removed when <strong class="pkg">GAP</strong> exits.</p>
+
+</dd>
+<dt><strong class="Mark"><code class="code">PolymakeQuiet</code></strong></dt>
+<dd><p>whether to suppress polymake's informational messages, such as the credits for third-party software it used. <code class="keyw">true</code> by default.</p>
+
+</dd>
+<dt><strong class="Mark"><code class="code">PolymakeConfigPath</code></strong></dt>
+<dd><p>what to pass to polymake's <code class="code">--config-path</code>. Empty, the default, makes polymake ignore all user configuration. Use <code class="code">"user"</code> to honour <code class="file">~/.polymake/settings</code> instead; this is also considerably faster, as polymake then caches its autoconfiguration between calls.</p>
+
+</dd>
+<dt><strong class="Mark"><code class="code">PolymakePreferences</code></strong></dt>
+<dd><p>a list of polymake rule preferences applied to every call, for example <code class="code">[ "*.convex_hull cdd" ]</code> to choose a convex hull backend. Empty by default.</p>
+
+</dd>
+</dl>
+<p>Everything polymake writes to standard error is captured. It is shown at <code class="func">InfoPolymaking</code> (<a href="chap3.html#X85BA7A3D7C698B68"><span class="RefLink">3.1-1</span></a>) level 2, and when a call fails it is part of the error message and of <code class="func">POLYMAKE_LAST_FAIL_REASON</code> (<a href="chap3.html#X79E1C63D8516D334"><span class="RefLink">3.1-2</span></a>). To see the current settings, use <code class="code">ShowUserPreferences("polymaking");</code>. To change them for the current session:</p>
+
+
+<div class="example"><pre>
+SetUserPreference("polymaking", "PolymakeCommand", "/home/mypolymakebindir/polymake");
+SetUserPreference("polymaking", "PolymakeDataDirectory", "/home/mypolymakedatadir");
+</pre></div>
+
+<p><a id="X78E5ABBD85559391" name="X78E5ABBD85559391"></a></p>
+
+<h5>1.2-1 <span class="Heading">Setting preferences permanently</span></h5>
+
+<p>Add the two lines above to your <code class="file">gap.ini</code> file, or call <code class="code">WriteGapIniFile();</code> once after setting them, and they will be used in every <strong class="pkg">GAP</strong> session (see <a href="https://docs.gap-system.org/doc/ref/chap3.html#X7FD66F977A3B02DF"><span class="RefLink">Reference: The gap.ini and gaprc files</span></a>). Unlike the global variables they replace, the preferences may be set at any time, also after <code class="code">LoadPackage("polymaking");</code>.</p>
+
+<p><a id="X830BE6B18530BCDA" name="X830BE6B18530BCDA"></a></p>
+
+<h5>1.2-2 PolymakeCommand</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; PolymakeCommand</code>(  )</td><td class="tdright">(&nbsp;function&nbsp;)</td></tr></table></div>
+<p>Returns the polymake command actually used: the value of the <code class="code">PolymakeCommand</code> preference if it is set and names an executable, otherwise the result of searching for <code class="code">polymake</code>. Returns <code class="keyw">fail</code> if no usable executable is found.</p>
+
+<p><a id="X7A5570A8863314BA" name="X7A5570A8863314BA"></a></p>
+
+<h5>1.2-3 PolymakeDataDirectory</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; PolymakeDataDirectory</code>(  )</td><td class="tdright">(&nbsp;function&nbsp;)</td></tr></table></div>
+<p>Returns the directory in which polymake files are created, as given by the <code class="code">PolymakeDataDirectory</code> preference. The directory is created if it does not exist. If the preference is empty, a temporary directory is returned; it is created on demand and re-created if it has vanished, so this keeps working after loading a <strong class="pkg">GAP</strong> workspace saved in an earlier session.</p>
+
+<p><a id="X794A38E981F9E76F" name="X794A38E981F9E76F"></a></p>
+
+<h5>1.2-4 SetPolymakeDataDirectory</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; SetPolymakeDataDirectory</code>( <var class="Arg">dir</var> )</td><td class="tdright">(&nbsp;method&nbsp;)</td></tr></table></div>
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; SetPolymakeCommand</code>( <var class="Arg">command</var> )</td><td class="tdright">(&nbsp;method&nbsp;)</td></tr></table></div>
+<p>Deprecated. These now just set the corresponding user preference; use <code class="code">SetUserPreference</code> directly instead.</p>
+
+
+<div class="chlinkprevnextbot">&nbsp;<a href="chap0.html">[Top of Book]</a>&nbsp;  <a href="chap0.html#contents">[Contents]</a>&nbsp;  &nbsp;<a href="chap0.html">[Previous Chapter]</a>&nbsp;  &nbsp;<a href="chap2.html">[Next Chapter]</a>&nbsp;  </div>
+
+
+<div class="chlinkbot"><span class="chlink1">Goto Chapter: </span><a href="chap0.html">Top</a>  <a href="chap1.html">1</a>  <a href="chap2.html">2</a>  <a href="chap3.html">3</a>  <a href="chap4.html">4</a>  <a href="chapBib.html">Bib</a>  <a href="chapInd.html">Ind</a>  </div>
+
+<hr />
+<p class="foot">generated by <a href="https://www.math.rwth-aachen.de/~Frank.Luebeck/GAPDoc">GAPDoc2HTML</a></p>
+</body>
+</html>

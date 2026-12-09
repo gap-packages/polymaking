@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+         "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+<head>
+<title>GAP (polymaking) - Chapter 3: Global Variables</title>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+<meta name="generator" content="GAPDoc2HTML" />
+<link rel="stylesheet" type="text/css" href="manual.css" />
+<script src="manual.js" type="text/javascript"></script>
+<script type="text/javascript">overwriteStyle();</script>
+</head>
+<body class="chap3"  onload="jscontent()">
+
+
+<div class="chlinktop"><span class="chlink1">Goto Chapter: </span><a href="chap0.html">Top</a>  <a href="chap1.html">1</a>  <a href="chap2.html">2</a>  <a href="chap3.html">3</a>  <a href="chap4.html">4</a>  <a href="chapBib.html">Bib</a>  <a href="chapInd.html">Ind</a>  </div>
+
+<div class="chlinkprevnexttop">&nbsp;<a href="chap0.html">[Top of Book]</a>&nbsp;  <a href="chap0.html#contents">[Contents]</a>&nbsp;  &nbsp;<a href="chap2.html">[Previous Chapter]</a>&nbsp;  &nbsp;<a href="chap4.html">[Next Chapter]</a>&nbsp;  </div>
+
+<p id="mathjaxlink" class="pcenter"><a href="chap3_mj.html">[MathJax on]</a></p>
+<p><a id="X7D9044767BEB1523" name="X7D9044767BEB1523"></a></p>
+<div class="ChapSects"><a href="chap3.html#X7D9044767BEB1523">3 <span class="Heading">Global Variables</span></a>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap3.html#X86AC0C6B807BEBDE">3.1 <span class="Heading">Getting information about polymake
+output</span></a>
+</span>
+<div class="ContSSBlock">
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap3.html#X85BA7A3D7C698B68">3.1-1 InfoPolymaking</a></span>
+<span class="ContSS"><br /><span class="nocss">&nbsp;&nbsp;</span><a href="chap3.html#X79E1C63D8516D334">3.1-2 POLYMAKE_LAST_FAIL_REASON</a></span>
+</div></div>
+<div class="ContSect"><span class="tocline"><span class="nocss">&nbsp;</span><a href="chap3.html#X7B786DAF80136FF4">3.2 <span class="Heading">Variables for system interaction</span></a>
+</span>
+</div>
+</div>
+
+<h3>3 <span class="Heading">Global Variables</span></h3>
+
+<p><a id="X86AC0C6B807BEBDE" name="X86AC0C6B807BEBDE"></a></p>
+
+<h4>3.1 <span class="Heading">Getting information about polymake
+output</span></h4>
+
+<p><a id="X85BA7A3D7C698B68" name="X85BA7A3D7C698B68"></a></p>
+
+<h5>3.1-1 InfoPolymaking</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; InfoPolymaking</code></td><td class="tdright">(&nbsp;info class&nbsp;)</td></tr></table></div>
+<p>If set to at least <span class="SimpleMath">2</span>, the output of polymake is shown. At level <span class="SimpleMath">1</span>, warnings are shown. This is the default. And at level <span class="SimpleMath">0</span>, the polymake package remains silent.</p>
+
+<p><a id="X79E1C63D8516D334" name="X79E1C63D8516D334"></a></p>
+
+<h5>3.1-2 POLYMAKE_LAST_FAIL_REASON</h5>
+
+<div class="func"><table class="func" width="100%"><tr><td class="tdleft"><code class="func">&#8227; POLYMAKE_LAST_FAIL_REASON</code></td><td class="tdright">(&nbsp;global variable&nbsp;)</td></tr></table></div>
+<p>Contains a string that explains the last occurrence of <code class="keyw">fail</code> as a return value of <code class="func">Polymake</code> (<a href="chap2.html#X7DBA99E87EC51D53"><span class="RefLink">2.5-1</span></a>).</p>
+
+<p><a id="X7B786DAF80136FF4" name="X7B786DAF80136FF4"></a></p>
+
+<h4>3.2 <span class="Heading">Variables for system interaction</span></h4>
+
+<p>Up to version 0.8.9 the polymake command and the directory for polymake files were held in the global variables <code class="keyw">POLYMAKE_COMMAND</code> and <code class="keyw">POLYMAKE_DATA_DIR</code>. These are deprecated; they are still honoured if you bind them yourself, but the package no longer sets them and warns at load time if it finds them. Use the user preferences <code class="code">PolymakeCommand</code> and <code class="code">PolymakeDataDirectory</code> instead, see <a href="chap1.html#X80F41B2F7A0E4D0B"><span class="RefLink">1.2</span></a>, and <code class="func">PolymakeCommand</code> (<a href="chap1.html#X830BE6B18530BCDA"><span class="RefLink">1.2-2</span></a>) and <code class="func">PolymakeDataDirectory</code> (<a href="chap1.html#X7A5570A8863314BA"><span class="RefLink">1.2-3</span></a>) to query the effective values.</p>
+
+
+<div class="chlinkprevnextbot">&nbsp;<a href="chap0.html">[Top of Book]</a>&nbsp;  <a href="chap0.html#contents">[Contents]</a>&nbsp;  &nbsp;<a href="chap2.html">[Previous Chapter]</a>&nbsp;  &nbsp;<a href="chap4.html">[Next Chapter]</a>&nbsp;  </div>
+
+
+<div class="chlinkbot"><span class="chlink1">Goto Chapter: </span><a href="chap0.html">Top</a>  <a href="chap1.html">1</a>  <a href="chap2.html">2</a>  <a href="chap3.html">3</a>  <a href="chap4.html">4</a>  <a href="chapBib.html">Bib</a>  <a href="chapInd.html">Ind</a>  </div>
+
+<hr />
+<p class="foot">generated by <a href="https://www.math.rwth-aachen.de/~Frank.Luebeck/GAPDoc">GAPDoc2HTML</a></p>
+</body>
+</html>
