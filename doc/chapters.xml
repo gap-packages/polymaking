@@ -1,0 +1,12 @@
+    <#Include SYSTEM "environment.xml">
+   
+  <Chapter><Heading>Polymake interaction</Heading>
+
+  <#Include SYSTEM "input.xml">
+
+   <#Include SYSTEM "output.xml">
+
+ </Chapter>
+ 
+ <#Include SYSTEM "internals.xml"> 
+ 
