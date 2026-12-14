@@ -19,8 +19,7 @@
 #Y GNU General Public License for more details. 
 #Y 
 #Y You should have received a copy of the GNU General Public License 
-#Y along with this program; if not, write to the Free Software 
-#Y Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA
+#Y along with this program; if not, see <https://www.gnu.org/licenses/>.
 ##
 InstallValue(ObjectConverters, rec(
     ALTSHULER_DET:=ConvertPolymakeScalarToGAP,
