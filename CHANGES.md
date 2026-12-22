@@ -119,13 +119,13 @@ ATTENTION! change in output type:
 New features:
 - polymaking is now supporting some clients via PolymakeClient
 - variable POLYMAKE_LAST_FAIL_REASON introduced. It should contain information
-   abut the reason of the last returned `<fail>`.
+   about the reason of the last returned `<fail>`.
 
 Changes to existing methods:
 - Method Polymake rewritten
 - polymaking now returns an error if polymake returns one
 - Change in SplitPolymakeOutputStringIntoBlocks:
-   keywords are now recognised by starting with an upper chase character and
+   keywords are now recognised by starting with an upper case character and
    consisting of  uppercase letters, numbers and "_" only.
 - PolymakeObjects now print their description instead of just `<polymake object>`
    if they know it.
@@ -177,7 +177,7 @@ GRAPH, DUAL_GRAPH, FACETS,
 ## 0.6.1
 
 - more converters added to ObjectConverters.gi
-- PolymakeObject is not longer a sub category of Record.
+- PolymakeObject is no longer a sub category of Record.
 - added AppendInequalitiesToPolymakeObject for convenience
 
 ## 0.6
@@ -187,7 +187,7 @@ GRAPH, DUAL_GRAPH, FACETS,
 
 ## 0.5
 
-- package does no longer depend on the IO package.
+- package no longer depends on the IO package.
 
 - Conversion method for HASSE_DIAGRAM changed. Output has also changed and is
   not compatible with earlier versions.

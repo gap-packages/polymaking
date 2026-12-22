@@ -12,7 +12,7 @@ Note that this package does not provide the program "polymake", which
 has to be installed separately.
 
 This package is distributed under the terms of the GNU general public
-license version 2 or later (at your descretion).
+license version 2 or later (at your discretion).
 
 (C)2007-2013 by Marc Roeder,
 National University of Ireland, Galway
@@ -43,7 +43,7 @@ Installation
    GAP home directory. If you do not have permission to do so, create
    a directory called gap/pkg in your home directory.
 
-2. Change directory to pkg/ and unpack the archive using the according command:
+2. Change directory to pkg/ and unpack the archive using the corresponding command:
    - `tar -xjf polymaking<ver>.tar.bz2`
    - `tar -xzf polymaking<ver>.tar.gz`
    - `unzip polymaking<ver>-win.zip`
