@@ -15,7 +15,7 @@
      Var="ObjectConverters"/>.
 
      The first line of each block of polymake output is taken as a
-     keyword and the according entry in <Ref Var="ObjectConverters"/>
+     keyword and the corresponding entry in <Ref Var="ObjectConverters"/>
      is called to convert the block into &GAP; readable form. If no
      conversion function is known, an info string is printed and <K>fail</K> is
      returned.

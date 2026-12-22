@@ -92,7 +92,7 @@ The conversion process is done by the following methods:
    </Returns>
    <Description>
 
-    Given a the output of the polymake program as a string
+    Given the output of the polymake program as a string
     <A>string</A>, this method first calls <Ref
     Meth="SplitPolymakeOutputStringIntoBlocks"/>.  For each of the returned
     blocks, the name (=first line) of the block is read and the record
@@ -146,7 +146,7 @@ The conversion process is done by the following methods:
    <Description>
     The string <A>string</A> is converted to a rational number. Unlike
     <C>Rat</C>, it tests, if the number represented by <A>string</A>
-    is a floating point number an converts it correctly. If this is
+    is a floating point number and converts it correctly. If this is
     the case, a warning is issued.
    </Description>
   </ManSection>
