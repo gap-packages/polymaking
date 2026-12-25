@@ -27,8 +27,6 @@ InstallMethod(CreateEmptyFile,[IsString],
     PrintTo(name,"");
 end);
 
-# polymaking writes polymake's own JSON format, so polymake never has to convert
-# the file and never says so on stderr.
 BindGlobal("POLYMAKING_DEFAULT_TYPE", "polytope::Polytope<Rational>");
 
 InstallGlobalFunction(POLYMAKING_WriteObject, function(poly)
@@ -141,6 +139,9 @@ InstallMethod(AppendToPolymakeObject,[IsPolymakeObject,IsString,IsObject],
     fi;
     poly!.input.(keyword):=data;
     POLYMAKING_WriteObject(poly);
+
+    # these were computed from the previous input
+    Unbind(poly!.knownProperties);
 end);
 
 
@@ -163,10 +164,8 @@ BindGlobal("POLYMAKING_Homogenize",
 
 
 ##
-## polymaking 0.8 built a plain format section as a string and appended it
-## verbatim. There is no verbatim appending to a JSON file, so the pair now
-## passes the section along as a record instead; composed as before, the two
-## still do what they always did.
+## deprecated, but used by hap and hapcryst; the record stands for a section of
+## polymake's old file format
 ##
 InstallMethod(ConvertMatrixToPolymakeString,[IsString,IsDenseList],
         function(name,matrix)
@@ -222,9 +221,8 @@ end);
 # this by looking at the file associated to <polygon>).
 #
 
-# polymake 4 spells nested properties with a dot. Keep the short names the
-# pre-0.9 interface used; note DIMS is gone, polymake 4 cannot compute it from a
-# polytope's Hasse diagram.
+# Short names for nested properties. DIMS is missing as polymake 4 cannot compute
+# it from the Hasse diagram of a polytope.
 BindGlobal("POLYMAKING_ALIASES", MakeImmutable(rec(
     FACES     := "HASSE_DIAGRAM.FACES",
     ADJACENCY := "HASSE_DIAGRAM.ADJACENCY",
@@ -257,7 +255,7 @@ BindGlobal("POLYMAKING_POSTPROCESS", MakeImmutable(rec(
 InstallMethod(Polymake,"for PolymakeObject",[IsPolymakeObject,IsString],
         function(polygon,option)
     local   keywords,  known,  lookup,  wanted,  dir,  r,  kw,  ask,  val,  
-            returnval,  failed;
+            failed;
 
     POLYMAKING_CheckVersion();
 
@@ -270,6 +268,7 @@ InstallMethod(Polymake,"for PolymakeObject",[IsPolymakeObject,IsString],
     known:=NamesKnownPropertiesOfPolymakeObject(polygon);
     lookup:=ValueOption("PolymakeNolookup") in [fail,false] and known<>fail;
 
+    failed:=[];
     wanted:=keywords;
     if lookup
        then
@@ -300,7 +299,6 @@ InstallMethod(Polymake,"for PolymakeObject",[IsPolymakeObject,IsString],
                     FullFilenameOfPolymakeObject(polygon),":\n",r.result.fatal);
         fi;
 
-        failed:=[];
         for kw in wanted
           do
             if IsBound(r.result.values.(POLYMAKING_Keyword(kw)))
@@ -339,12 +337,9 @@ InstallMethod(Polymake,"for PolymakeObject",[IsPolymakeObject,IsString],
         return fail;
     fi;
 
-    known:=NamesKnownPropertiesOfPolymakeObject(polygon);
-    if known<>fail and keywords[1] in known
+    if not IsEmpty(failed)
        then
-        returnval:=PropertyOfPolymakeObject(polygon,keywords[1]);
-    else
-        returnval:=fail;
+        return fail;
     fi;
-    return returnval;
+    return PropertyOfPolymakeObject(polygon,keywords[1]);
 end);

@@ -11,10 +11,7 @@ if IsBound(GAPInfo.SystemEnvironment.POLYMAKING_CHULL)
           GAPInfo.SystemEnvironment.POLYMAKING_CHULL, "\n");
 fi;
 
-# This needs to be done manually
-exclude:=["visual.tst"];
 TestDirectory(
   DirectoriesPackageLibrary("polymaking", "tst"), 
-  rec(exclude := exclude,
-      exitGAP := true));
+  rec(exitGAP := true));
 FORCE_QUIT_GAP(1);

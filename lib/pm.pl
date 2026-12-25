@@ -54,6 +54,13 @@ if (defined($file) && $file ne '--version') {
         $r{errors}{$kw} = "$@";
       } elsif (!defined($v)) {
         $r{errors}{$kw} = "undefined";
+      } elsif (UNIVERSAL::isa($v, "Visual::Object")) {
+        # turning it into a string is what makes polymake show the picture
+        eval { my $shown = "$v" };
+        $r{errors}{$kw} = $@ || "a picture has no value";
+      } elsif (UNIVERSAL::isa($v, "Polymake::Core::BigObject")) {
+        # serialized, it lacks everything not computed yet, and all types
+        $r{errors}{$kw} = "an object, not a value; ask for a property, as in $kw.NAME";
       } else {
         my $s = eval { Polymake::Core::Serializer::serialize($v) };
         $@ ? ($r{errors}{$kw} = "$@") : ($r{values}{$kw} = $s);

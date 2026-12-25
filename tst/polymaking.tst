@@ -196,6 +196,32 @@ true
 gap> g.edges = Filtered(CanonicalFaceList(faces), f -> Size(f) = 2);
 true
 
+## a big object only comes with the properties computed so far, and without their
+## types, so one has to ask for the properties
+##
+gap> Polymake(poly,"HASSE_DIAGRAM");
+fail
+gap> PositionSublist(POLYMAKE_LAST_FAIL_REASON, "HASSE_DIAGRAM.") <> fail;
+true
+
+## values computed before the object changed no longer apply
+##
+gap> triangle := CreatePolymakeObject();;
+gap> AppendPointlistToPolymakeObject(triangle, [[0,0],[1,0],[0,1]]);
+gap> Polymake(triangle,"VOLUME");
+1/2
+gap> AppendPointlistToPolymakeObject(triangle, [[0,0],[2,0],[0,2]]);
+gap> Polymake(triangle,"VOLUME");
+2
+
+## with PolymakeNolookup a failure is not papered over by a known value
+##
+gap> WriteKnownPropertyToPolymakeObject(triangle, "NO_SUCH_PROPERTY", 42);
+gap> Polymake(triangle, "NO_SUCH_PROPERTY");
+42
+gap> Polymake(triangle, "NO_SUCH_PROPERTY" : PolymakeNolookup);
+fail
+
 ## polymaking writes polymake's own format, so nothing needs converting
 ##
 gap> j := JsonStringToGap(StringFile(FullFilenameOfPolymakeObject(poly)));;
