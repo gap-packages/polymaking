@@ -3,6 +3,9 @@
 - polymaking now uses polymake's own JSON format to write files and to read
   results (issue #22). This requires polymake 4.0, GAP 4.12 and the GAP package
   json
+- one polymake process serves the whole GAP session instead of one being
+  started for every call. Set the new preference `PolymakePersistent` to `false`
+  to restore the old behaviour
 - nested polymake properties can be named directly, e.g.
   `Polymake(poly, "HASSE_DIAGRAM.FACES")`
 - results are converted according to their polymake type, so this is no longer

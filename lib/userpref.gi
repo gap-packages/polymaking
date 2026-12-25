@@ -11,6 +11,7 @@
 # Temporary directories are created on demand and re-created whenever they have
 # vanished, e.g. after restoring a workspace saved in an earlier session.
 BindGlobal("POLYMAKING_STATE", rec(tmpdir := fail, scratch := fail,
+            server := fail, serverSettings := fail, serverBusy := false,
             # which command the version belongs to
             version := fail, versionCommand := fail));
 
@@ -159,6 +160,9 @@ and are usually just noise, so they are turned off by default. Set this to
 Independently of this, everything polymake writes to standard error is shown at
 <K>InfoPolymaking</K> level 2, and is included in the error message and in
 <K>POLYMAKE&uscore;LAST&uscore;FAIL&uscore;REASON</K> when a call fails.
+<P/>
+polymake reports a credit once per session rather than once per call, so with
+<C>PolymakePersistent</C> set, which is the default, each is seen once.
 """],
   default := true,
   values := [ true, false ],
@@ -174,9 +178,8 @@ DeclareUserPreference(rec(
 
 The default, an empty string, makes polymake ignore all user configuration.
 This keeps results reproducible and never creates a <F>~/.polymake</F>
-directory, but it forces polymake to redo its autoconfiguration on every call.
-Set this to <C>"user"</C> to honour <F>~/.polymake/settings</F> instead, which
-is considerably faster but makes the results depend on your polymake setup.
+directory. Set this to <C>"user"</C> to honour <F>~/.polymake/settings</F>
+instead, which makes the results depend on your polymake setup.
 """],
   default := "",
   check := IsString
@@ -195,4 +198,22 @@ Each entry is passed to polymake's <C>prefer_now</C>. This works even when
 """],
   default := [],
   check := x -> IsList(x) and ForAll(x, IsString)
+));
+
+
+DeclareUserPreference(rec(
+  package := "polymaking",
+  name := "PolymakePersistent",
+  description := [
+"""controls whether one polymake process serves the whole &GAP; session.
+
+Starting polymake costs the best part of a second, nearly all of it spent
+loading the rules of an application, so keeping one process alive makes any
+session that calls polymake more than once considerably faster. Set this to
+<K>false</K> to start polymake afresh for every call, which is slower but keeps
+each call fully independent.
+"""],
+  default := true,
+  values := [ true, false ],
+  multi := false
 ));
