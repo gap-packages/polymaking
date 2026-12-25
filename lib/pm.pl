@@ -7,7 +7,8 @@
 #
 # The result is a JSON object with the keys "version", "values" (keyword ->
 # serialized value), "errors" (keyword -> message) and, if the object could not
-# be loaded at all, "fatal". Writing it to a file rather than to stdout keeps it
+# be loaded at all, "fatal". If "needs_own_process" is set, the call has to be
+# repeated in one shot mode. Writing it to a file rather than to stdout keeps it
 # clear of anything polymake prints.
 
 # Reassociating the glob also catches err_print/warn_print, which write to
@@ -28,6 +29,9 @@ sub polymaking_setup {
 # lexical, not a package variable: under --script polymake compiles this with
 # its own namespace pragma, which rejects `our`.
 my %polymaking_applied;
+
+# running from `polymake --script` rather than read by `polymake -`
+my $own_process = @ARGV > 0;
 
 sub polymaking_eval {
   my ($out, $errfile, $file, $prefer, @keywords) = @_;
@@ -62,9 +66,14 @@ sub polymaking_eval {
         } elsif (!defined($v)) {
           $r{errors}{$kw} = "undefined";
         } elsif (UNIVERSAL::isa($v, "Visual::Object")) {
-          # turning it into a string is what makes polymake show the picture
-          eval { my $shown = "$v" };
-          $r{errors}{$kw} = $@ || "a picture has no value";
+          # Turning it into a string is what makes polymake show the picture.
+          # Starting a viewer from `polymake -` crashes, so ask for a process.
+          if ($own_process) {
+            eval { my $shown = "$v" };
+            $r{errors}{$kw} = $@ || "a picture has no value";
+          } else {
+            $r{needs_own_process} = 1;
+          }
         } elsif (UNIVERSAL::isa($v, "Polymake::Core::BigObject")) {
           # serialized, it lacks everything not computed yet, and all types
           $r{errors}{$kw} = "an object, not a value; ask for a property, as in $kw.NAME";

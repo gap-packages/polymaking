@@ -53,6 +53,53 @@ gap> Polymake(q, "N_VERTICES" : PolymakeNolookup);
 gap> POLYMAKING_STATE.server = fail;
 false
 
+# polymake dying between two calls goes unnoticed
+gap> SIGNAL_CHILD_IOSTREAM(POLYMAKING_STATE.server![1], 9);
+gap> MicroSleep(200000);
+gap> Polymake(q, "N_VERTICES" : PolymakeNolookup);
+3
+
+# a call which cannot be carried out must not wait forever
+gap> POLYMAKING_RunServer(FullFilenameOfPolymakeObject(q), ["DIM"], "/no/such/dir/x");
+true
+
+# An interrupted call is abandoned rather than started again. This stand-in for
+# polymake needs 2 seconds for each evaluation, and logs it.
+gap> dir := DirectoryTemporary();;
+gap> log := Filename(dir, "log");;
+gap> slow := Filename(dir, "polymake");;
+gap> FileString(log, "");;
+gap> FileString(slow, Concatenation("#!/bin/sh\n",
+>      "while [ \"$1\" != -- ] && [ $# -gt 0 ]; do shift; done\n",
+>      "[ $# -gt 0 ] && { echo '{\"version\":\"4.0\"}' > \"$2\"; exit; }\n",
+>      "while read -r line; do\n",
+>      "case $line in *polymaking_eval*) echo x >> '", log, "'; sleep 2;; esac\n",
+>      "echo ", POLYMAKING_DONE, "\ndone\n"));;
+gap> Exec(Concatenation("chmod +x '", slow, "'"));
+gap> oldcmd := UserPreference("polymaking", "PolymakeCommand");;
+gap> SetUserPreference("polymaking", "PolymakeCommand", slow);;
+gap> Exec(Concatenation("(until [ -s '", log, "' ]; do sleep 0.1; done; ",
+>      "kill -INT $PPID) > /dev/null 2>&1 &"));
+gap> r := CreatePolymakeObject();;
+gap> SilentNonInteractiveErrors := true;;  # Test stops if it sees an interrupt
+gap> CALL_WITH_CATCH(Polymake, [r, "VOLUME"])[1];
+false
+gap> SilentNonInteractiveErrors := false;;
+gap> StringFile(log);
+"x\n"
+
+# its marker is still to come, so it must not serve the next call
+gap> abandoned := POLYMAKING_STATE.server;;
+gap> POLYMAKING_RunServer("file", ["DIM"], Filename(dir, "result"));
+true
+gap> IsIdenticalObj(abandoned, POLYMAKING_STATE.server);
+false
+gap> StringFile(log);
+"x\nx\n"
+gap> SetUserPreference("polymaking", "PolymakeCommand", oldcmd);;
+gap> Polymake(q, "VOLUME" : PolymakeNolookup);
+1/2
+
 # strings reaching perl are quoted, whatever they contain
 gap> POLYMAKING_PerlString("a\"b\\c$d@e");
 "\"a\\\"b\\\\c\\$d\\@e\""

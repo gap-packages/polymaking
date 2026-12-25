@@ -56,14 +56,11 @@ end);
 
 ##
 ## Running polymake. Everything goes through lib/pm.pl, which writes its result
-## to a file: polymake's own chatter goes to stderr, so a result on stdout could
-## never be trusted.
+## to a file, as polymake prints messages of its own.
 ##
-##
-## The persistent polymake. Starting polymake costs about 0.8s, almost all of it
-## loading the rules of an application, and a session usually makes many calls;
-## one long lived process answers them in about a millisecond each. Results
-## still go to a file, so the pipe only ever carries a marker line.
+## Starting polymake takes most of a second, almost all of it for loading the
+## rules of an application. So one process is kept, which reads perl code from a
+## pipe and prints a marker line whenever it is done.
 ##
 BindGlobal("POLYMAKING_DONE", "__polymaking_done__");
 
@@ -88,21 +85,30 @@ BindGlobal("POLYMAKING_PerlList",
                 List(l, POLYMAKING_PerlString), ","), "]"));
 
 
-# Read until polymake reports the call finished. fail means the process died,
-# in which case the caller retries once with a fresh one.
+# Wait for the marker. Returns false if polymake died. This polls, as an
+# interrupt by the user has no effect while GAP blocks in reading.
+BindGlobal("POLYMAKING_MAX_POLL_MICROSECONDS", 10000);
+
 BindGlobal("POLYMAKING_AwaitDone", function(stream)
-    local line;
+    local line, pause;
+
+    pause := 100;
     while true do
-        line := ReadLine(stream);
+        line := ReadAllLine(stream);
         if line = fail then
-            return false;
+            if IsEndOfStream(stream) then
+                return false;
+            fi;
+            MicroSleep(pause);
+            pause := Minimum(2*pause, POLYMAKING_MAX_POLL_MICROSECONDS);
+            continue;
         fi;
+
         line := Chomp(line);
         if line = POLYMAKING_DONE then
             return true;
-        elif line <> "" then
-            Info(InfoPolymaking, 2, line);
         fi;
+        Info(InfoPolymaking, 2, line);
     od;
 end);
 
@@ -113,6 +119,7 @@ BindGlobal("POLYMAKING_StopServer", function()
             CloseStream(POLYMAKING_STATE.server);
         fi;
         POLYMAKING_STATE.server := fail;
+        POLYMAKING_STATE.serverBusy := false;
     fi;
 end);
 
@@ -142,9 +149,10 @@ BindGlobal("POLYMAKING_StartServer", function()
         return fail;
     fi;
 
+    # with arguments, pm.pl would take itself to be in one shot mode
     prelude := Concatenation(
-        "do ", POLYMAKING_PerlString(
-                Filename(DirectoriesPackageLibrary("polymaking"), "pm.pl")), "; ",
+        "{ local @ARGV; do ", POLYMAKING_PerlString(
+                Filename(DirectoriesPackageLibrary("polymaking"), "pm.pl")), " } ",
         "polymaking_setup(",
         POLYMAKING_PerlString(POLYMAKING_ScratchFile("stderr.txt")), ", ",
         POLYMAKING_Bool(UserPreference("polymaking", "PolymakeQuiet")), "); ",
@@ -178,35 +186,35 @@ BindGlobal("POLYMAKING_Result", function(resfile, errfile, status)
 end);
 
 
-# Ask the persistent polymake; fail means it could not be used at all, so the
-# caller falls back to starting polymake for this one call.
+# Let the persistent polymake evaluate <keywords>. Returns fail if there is none,
+# so that the caller has to start polymake for this call.
 BindGlobal("POLYMAKING_RunServer", function(objfile, keywords, resfile)
-    local try, stream, call;
+    local args, call, attempt, stream, done;
 
     if UserPreference("polymaking", "PolymakePersistent") <> true then
         return fail;
     fi;
 
-    call := Concatenation(
-        "polymaking_eval(", POLYMAKING_PerlString(resfile), ", ",
-        POLYMAKING_PerlString(POLYMAKING_ScratchFile("stderr.txt")), ", ",
-        POLYMAKING_PerlString(objfile), ", ",
-        POLYMAKING_PerlList(UserPreference("polymaking", "PolymakePreferences")),
-        Concatenation(List(keywords, k -> Concatenation(", ", POLYMAKING_PerlString(k)))),
-        "); print ", POLYMAKING_PerlString(POLYMAKING_DONE), ", \"\\n\";");
+    args := Concatenation(
+        [ POLYMAKING_PerlString(resfile),
+          POLYMAKING_PerlString(POLYMAKING_ScratchFile("stderr.txt")),
+          POLYMAKING_PerlString(objfile),
+          POLYMAKING_PerlList(UserPreference("polymaking", "PolymakePreferences")) ],
+        List(keywords, POLYMAKING_PerlString));
 
-    # one retry, in case polymake died or was closed since the last call. Talking
-    # to a closed stream raises an error rather than returning fail, so the whole
-    # exchange goes through CALL_WITH_CATCH.
-    if POLYMAKING_STATE.server <> fail
-       and POLYMAKING_STATE.serverSettings <> POLYMAKING_ServerSettings() then
-        POLYMAKING_StopServer();
-    fi;
+    # without the eval, an error would skip the marker
+    call := Concatenation("eval { polymaking_eval(",
+        JoinStringsWithSeparator(args, ", "), ") }; print ",
+        POLYMAKING_PerlString(POLYMAKING_DONE), ", \"\\n\";");
 
-    for try in [1, 2] do
+    # the second attempt is for polymake dying during the first
+    for attempt in [1, 2] do
         stream := POLYMAKING_STATE.server;
-        if stream <> fail and IsClosedStream(stream) then
-            POLYMAKING_STATE.server := fail;
+        if stream <> fail
+           and (POLYMAKING_STATE.serverBusy
+                or IsClosedStream(stream) or IsEndOfStream(stream)
+                or POLYMAKING_STATE.serverSettings <> POLYMAKING_ServerSettings()) then
+            POLYMAKING_StopServer();
             stream := fail;
         fi;
         if stream = fail then
@@ -215,10 +223,13 @@ BindGlobal("POLYMAKING_RunServer", function(objfile, keywords, resfile)
                 return fail;
             fi;
         fi;
-        if CALL_WITH_CATCH(function()
-                   return WriteLine(stream, call) <> fail
-                          and POLYMAKING_AwaitDone(stream);
-               end, []) = [true, true] then
+
+        # Stays set if the user interrupts this and quits. The marker still to
+        # come would be taken for that of the next call.
+        POLYMAKING_STATE.serverBusy := true;
+        done := WriteLine(stream, call) <> fail and POLYMAKING_AwaitDone(stream);
+        POLYMAKING_STATE.serverBusy := false;
+        if done then
             return true;
         fi;
         POLYMAKING_StopServer();
@@ -245,7 +256,10 @@ InstallGlobalFunction(POLYMAKING_Run, function(dir, args)
     # args is [objfile, keyword...], or ["--version"]
     if Length(args) > 1 and POLYMAKING_RunServer(args[1], args{[2..Length(args)]},
                                                  resfile) = true then
-        return POLYMAKING_Result(resfile, errfile, 0);
+        res := POLYMAKING_Result(resfile, errfile, 0);
+        if res.result = fail or not IsBound(res.result.needs_own_process) then
+            return res;
+        fi;
     fi;
 
     scriptarg := ["--config-path", UserPreference("polymaking","PolymakeConfigPath"),

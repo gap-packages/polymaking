@@ -11,7 +11,7 @@
 # Temporary directories are created on demand and re-created whenever they have
 # vanished, e.g. after restoring a workspace saved in an earlier session.
 BindGlobal("POLYMAKING_STATE", rec(tmpdir := fail, scratch := fail,
-            server := fail, serverSettings := fail,
+            server := fail, serverSettings := fail, serverBusy := false,
             # which command the version belongs to
             version := fail, versionCommand := fail));
 
@@ -178,9 +178,8 @@ DeclareUserPreference(rec(
 
 The default, an empty string, makes polymake ignore all user configuration.
 This keeps results reproducible and never creates a <F>~/.polymake</F>
-directory, but it forces polymake to redo its autoconfiguration on every call.
-Set this to <C>"user"</C> to honour <F>~/.polymake/settings</F> instead, which
-is considerably faster but makes the results depend on your polymake setup.
+directory. Set this to <C>"user"</C> to honour <F>~/.polymake/settings</F>
+instead, which makes the results depend on your polymake setup.
 """],
   default := "",
   check := IsString
