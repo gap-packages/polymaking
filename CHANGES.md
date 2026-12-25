@@ -1,3 +1,25 @@
+## 0.10.0 (unreleased)
+
+- polymaking now uses polymake's own JSON format to write files and to read
+  results (issue #22). This requires polymake 4.0, GAP 4.12 and the GAP package
+  json
+- nested polymake properties can be named directly, e.g.
+  `Polymake(poly, "HASSE_DIAGRAM.FACES")`
+- results are converted according to their polymake type, so this is no longer
+  limited to a fixed list of properties. `ObjectConverters` and the functions
+  `ConvertPolymake...` are gone
+- properties which are false are returned as `false` instead of `fail`
+- floating point properties such as `MINIMAL_VERTEX_ANGLE` are returned as
+  floats instead of rational approximations
+- `Polymake(poly, "GRAPH")` no longer raises an error
+- if one of several keywords fails, the others are still evaluated
+- changing a polymake object discards the values computed for it before
+- `AppendToPolymakeObject(poly, name, value)` takes a GAP object as value. The
+  form with two arguments only accepts results of
+  `ConvertMatrixToPolymakeString`, and both are deprecated
+- objects made by `CreatePolymakeObjectFromFile` from an existing file can no
+  longer be appended to
+
 ## 0.9.0 (2026-12-08)
 
 - polymaking is now configured via the GAP user preferences `PolymakeCommand`

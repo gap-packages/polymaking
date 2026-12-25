@@ -164,27 +164,43 @@ end);
 InstallMethod(ClearPolymakeObject,
         [IsPolymakeObject],
         function(poly)
-    CreateEmptyFile(FullFilenameOfPolymakeObject(poly));
     Unbind(poly!.knownProperties);
+    InitPolymakeObject(poly);
 end);
 
-# clear known data. Clear file and then set application, version,type 
-# information
+# The type names of polymake 2.3 that CheckAppVerTypList accepts, and what they
+# are called in polymake 4.
+BindGlobal("POLYMAKING_LEGACY_TYPES", MakeImmutable(rec(
+    Polytope           := "polytope::Polytope<Rational>",
+    RationalPolytope   := "polytope::Polytope<Rational>",
+    FloatPolytope      := "polytope::Polytope<Float>",
+    SchlegelDiagram    := "polytope::SchlegelDiagram<Rational>",
+    VoronoiDiagram     := "polytope::VoronoiPolyhedron<Rational>",
+    PropagatedPolytope := "polytope::PropagatedPolytope<Rational>",
+    SimplicialComplex  := "topaz::SimplicialComplex" )));
+
+# clear known data, then set the polymake type, given as a polymake 4 type name or
+# as a triple accepted by CheckAppVerTypList
 InstallMethod(ClearPolymakeObject,
         [IsPolymakeObject,IsDenseList],
         function(poly,appvertyp)
-    local   appendstring;
-    if not CheckAppVerTypList(appvertyp)
-       then
+    local type;
+    if IsString(appvertyp) then
+        type:=appvertyp;
+    elif CheckAppVerTypList(appvertyp) then
+        type:=NormalizedWhitespace(appvertyp[3]);
+        if IsBound(POLYMAKING_LEGACY_TYPES.(type)) then
+            type:=POLYMAKING_LEGACY_TYPES.(type);
+        else
+            type:=Concatenation(NormalizedWhitespace(appvertyp[1]),"::",type);
+        fi;
+    else
         Error("application, version, type not well-formed");
     fi;
-    CreateEmptyFile(FullFilenameOfPolymakeObject(poly));
     Unbind(poly!.knownProperties);
-    appendstring:=Concatenation(["_application ",appvertyp[1],"\n",
-                          "_version ",appvertyp[2],"\n",
-                          "_type ",appvertyp[3],"\n"]
-                          );
-    AppendToPolymakeObject(poly,appendstring);
+    poly!.input:=rec();
+    poly!.type:=type;
+    POLYMAKING_WriteObject(poly);
 end);
 
 # Deleting a something known:
