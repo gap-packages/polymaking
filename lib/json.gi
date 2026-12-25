@@ -3,8 +3,7 @@
 #W json.gi                   polymaking Package
 ##
 ##  polymake serializes a value as { "data": ..., "_type": ..., "_ns": ... }.
-##  The type tells us the shape, so unlike the pre-0.9 converters we do not
-##  need a table mapping every keyword to a parser; only the conventions that
+##  The type tells us the shape; only the conventions that
 ##  cannot be read off the type are keyword specific, see the two records at
 ##  the bottom of this file.
 ##

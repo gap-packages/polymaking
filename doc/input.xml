@@ -7,10 +7,9 @@
    read back and stored in the <K>PolymakeObject</K> corresponding to the
    file for which polymake was called.
    
-   The files are written in polymake's own JSON format. Writing to a
-   <K>PolymakeObject</K> rewrites the whole file from the properties given so
-   far, which means a file may be extended at any point, also after polymake
-   has been called for it.
+   The files are written in polymake's own JSON format. polymake adds what it
+   computes to them. Writing to a <K>PolymakeObject</K> rewrites the file from
+   the properties given in &GAP;, and discards everything computed so far.
 
    <ManSection>
     <Meth Name="CreateEmptyFile" Arg="filename" />
@@ -41,10 +40,10 @@
 
       Objects are of polymake type <C>polytope::Polytope&lt;Rational&gt;</C>
       unless another type is given. A type may be passed either as a qualified
-      polymake 4 type name, or as the triple of strings <A>appvertyp</A> the
-      pre-0.9 interface used, for example
+      polymake 4 type name, or as a triple of strings <A>appvertyp</A> giving
+      application, version and type as in polymake 2.3, for example
       <C>["polytope","2.3","RationalPolytope"]</C>; in the latter case the
-      version is ignored and the application and type are joined, see 
+      version is ignored and the type is translated to its polymake 4 name, see
       <Ref Meth="CheckAppVerTypList"/>.
     </Description>
    </ManSection>
@@ -78,10 +77,11 @@
      generation of the object. In particular, the object does not know
      any of the properties that might be encoded in the file. The only
      way to transfer information from files to <K>PolymakeObject</K>s
-     is via <Ref Meth="Polymake"/>. polymaking will not write to a file it
-     did not create, so the methods of Section 
-     <Ref Sect="WritingToObjects"/> raise an error for such an object; polymake
-     may read files in any format it understands.
+     is via <Ref Meth="Polymake"/>. The file may be in any format polymake
+     understands, and polymake may add computed properties to it or convert it to
+     its current format. The methods of Section
+     <Ref Sect="WritingToObjects"/> which change the file raise an error for
+     such an object.
 
     </Description>
    </ManSection>
@@ -221,8 +221,6 @@ rec(
      rewrites the file. Rational numbers are written the way polymake spells
      them; no check is made that <A>value</A> is meaningful for <A>name</A>, or
      consistent with the properties set so far.
-     <P/>
-     Before version 0.9 this took a string to append verbatim to the file.
     </Description>    
    </ManSection>
 

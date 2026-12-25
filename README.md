@@ -24,7 +24,7 @@ Requirements
 polymaking requires GAP version 4.12, the GAP package json, and polymake 4.0
 or newer. The GAPDoc package is needed to display the documentation.
 
-Use polymaking 0.8.9 if you need to work with polymake 3 or older.
+Use polymaking 0.9.0 if you need to work with polymake 3 or older.
 
 
 Installation

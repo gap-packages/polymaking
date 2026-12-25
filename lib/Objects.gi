@@ -168,7 +168,7 @@ InstallMethod(ClearPolymakeObject,
     InitPolymakeObject(poly);
 end);
 
-# The polymake 2.3 era type names the pre-0.9 interface accepted, and what they
+# The type names of polymake 2.3 that CheckAppVerTypList accepts, and what they
 # are called in polymake 4.
 BindGlobal("POLYMAKING_LEGACY_TYPES", MakeImmutable(rec(
     Polytope           := "polytope::Polytope<Rational>",
@@ -179,9 +179,8 @@ BindGlobal("POLYMAKING_LEGACY_TYPES", MakeImmutable(rec(
     PropagatedPolytope := "polytope::PropagatedPolytope<Rational>",
     SimplicialComplex  := "topaz::SimplicialComplex" )));
 
-# clear known data, then set the polymake type. The three element form takes the
-# [application, version, type] list the pre-0.9 interface used; polymake 4 has
-# no use for the version, and names several of the types differently.
+# clear known data, then set the polymake type, given as a polymake 4 type name or
+# as a triple accepted by CheckAppVerTypList
 InstallMethod(ClearPolymakeObject,
         [IsPolymakeObject,IsDenseList],
         function(poly,appvertyp)
